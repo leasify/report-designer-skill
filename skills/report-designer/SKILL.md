@@ -1,7 +1,6 @@
 ---
 name: report-designer
-description: Bygger och granskar anpassade rapporter (custom reports) för rapportdesignern i Leasify. Kan alla rapportkoder ([summary.current.x], [contracts.x], [block.x], [generator.<kod>.x], [trans.x], döljmarkörer), hur de placeras i celler och hur block fungerar. Slutprodukten är en Excel-fil i Leasifys importformat. Använd när någon vill skapa, ändra, felsöka eller förklara en mall i rapportdesignern, undrar vilken kod som ger ett visst värde, eller nämner rapportdesigner, report designer, anpassad rapport, custom report, rapportmall, rapportkoder eller block i Leasify.
-argument-hint: "<beskriv rapporten du vill ha, eller ge en mall att granska>"
+description: Bygger och granskar anpassade rapporter (custom reports) för rapportdesignern i Leasify. Kan alla rapportkoder, till exempel [summary.current.x], [contracts.x], [block.x], [generator.KOD.x], [trans.x] och döljmarkörer, hur de placeras i celler och hur block fungerar. Slutprodukten är en Excel-fil i Leasifys importformat. Använd när någon vill skapa, ändra, felsöka eller förklara en mall i rapportdesignern, undrar vilken kod som ger ett visst värde, eller nämner rapportdesigner, report designer, anpassad rapport, custom report, rapportmall, rapportkoder eller block i Leasify.
 ---
 
 # Rapportdesigner för Leasify
@@ -46,10 +45,13 @@ Alla sökvägar nedan är relativa till katalogen där den här filen ligger.
    ```
    python3 scripts/build_xlsx.py <spec.json> <ut.xlsx>
    ```
-   Skriptet kräver bara Python 3. Rätta alla `FEL`. Läs varje `VARNING` och rätta den, eller förklara
+   Skriptet kräver bara Python 3. Finns inte kommandot `python3`, använd `python`. Skriv specen och
+   Excel-filen i en arbetskatalog, inte i skillens katalog. Rätta alla `FEL`. Läs varje `VARNING` och rätta den, eller förklara
    för användaren varför den får stå kvar. Skriptet skriver ingen fil så länge det finns fel.
-6. **Lämna över** Excel-filen och specen, med en kort beskrivning: vilka flikar, vilka värden, var
-   blocket ligger och vilka antaganden du gjorde.
+6. **Lämna över** Excel-filen som en fil användaren kan ladda ner, med en kort beskrivning på vanlig
+   svenska: vilka flikar, vilka värden, var blocket ligger och vilka antaganden du gjorde. Användaren
+   är oftast ekonom, inte utvecklare: förklara i redovisningstermer och visa inte JSON eller
+   skriptutskrifter om ingen ber om det.
 
 För att granska en mall någon annan har gjort: `python3 scripts/validate.py <spec.json | mall.xlsx>`.
 
@@ -131,7 +133,8 @@ Följ de globala mallarna om användaren inte ber om något annat:
 
 ## Underhåll
 
-Katalogen i `references/` är genererad ur Leasify App och ska inte redigeras för hand:
+Katalogen i `references/` är genererad ur Leasify App och ska inte redigeras för hand. Verktygen
+för att bygga om den finns i skillens git-repo, inte i den uppladdade zip-filen:
 
 ```
 scripts/refresh_catalog.sh [~/dev/app]

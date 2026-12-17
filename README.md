@@ -30,25 +30,72 @@ skills/report-designer/
   examples/                   ready-made template specs
 ```
 
-The scripts only need Python 3.
+The scripts only need Python 3. `tools/package.py` packs the skill into `dist/report-designer.zip`.
 
 ## Install
 
-**Claude Code.** Inside this repository `/report-designer` works out of the box. To use the skill in
-other projects:
+The skill is made for Leasify's accounting team, working in the Claude and ChatGPT desktop apps. Both
+run the skill's scripts in their own cloud sandbox, so nothing has to be installed on your computer
+and it works the same on Windows and Mac.
+
+**Download:** [`dist/report-designer.zip`](https://github.com/leasify/report-designer-skill/raw/main/dist/report-designer.zip)
+
+```mermaid
+flowchart LR
+    Z["report-designer.zip"] --> C["Claude desktop<br/>Settings, Capabilities, Skills"]
+    Z --> O["ChatGPT desktop<br/>a Project with the zip as a file"]
+    C --> U["Ask for a report"]
+    O --> U
+```
+
+### Claude desktop app
+
+1. Download `report-designer.zip`. Do not unpack it.
+2. Open **Settings** and go to **Capabilities**. Make sure code execution and file creation is turned
+   on.
+3. Under **Skills**, choose to upload a skill and pick the zip file.
+4. Start a new chat and type `/report-designer`, or just describe the report. Claude picks the skill
+   up when the request is about the report designer.
+
+On a Team or Enterprise plan an owner can add the skill once for the whole organization instead.
+
+### ChatGPT desktop app
+
+ChatGPT has no upload for skills in this format, so the skill is added as a file in a project:
+
+1. Create a **Project** called for example *Report designer*.
+2. Add `report-designer.zip` to the project files.
+3. Paste this into the project instructions:
+
+   ```
+   The file report-designer.zip is a skill for building report templates for Leasify.
+   When I ask for a report: unzip the file, read report-designer/SKILL.md and follow it.
+   Build the Excel file with the scripts in the zip and give it to me as a download.
+   Answer in Swedish.
+   ```
+
+4. Start a chat in the project and describe the report.
+
+This setup has not been tested yet. The scripts only need Python 3, which ChatGPT's data analysis
+tool provides.
+
+### Updating
+
+When the skill changes, download the zip again and replace the old one: remove and re-upload the
+skill in Claude, or replace the file in the ChatGPT project.
+
+### For developers
+
+In a clone of this repository `/report-designer` works in Claude Code out of the box, and Codex finds
+it through `.agents/skills/`. Those two entries are symbolic links to `skills/report-designer`. On
+Windows, clone with `git clone -c core.symlinks=true` and developer mode enabled, or copy the folder
+instead:
 
 ```
-ln -s "$(pwd)/skills/report-designer" ~/.claude/skills/report-designer
+cp -r skills/report-designer ~/.claude/skills/report-designer
 ```
 
-**Codex and other agents.** The skill follows the open `SKILL.md` format and is linked to
-`.agents/skills/report-designer` in the repository. To make it available everywhere:
-
-```
-ln -s "$(pwd)/skills/report-designer" ~/.agents/skills/report-designer
-```
-
-Agents without skill support read `AGENTS.md`, which points to `SKILL.md`.
+After changing the skill, rebuild the zip with `python3 tools/package.py` and commit it.
 
 ## How to use it
 
@@ -141,19 +188,14 @@ until a report is generated.
 
 ### 4. Check a file you edited
 
-If you change the workbook in Excel, validate it before importing:
+If you change the workbook in Excel, upload it to the chat and ask the agent to validate it before it
+is imported:
 
 ```
-python3 skills/report-designer/scripts/validate.py my-report.xlsx
+/report-designer Check this file, I moved the totals row and added a column
 ```
 
-To rebuild from a spec yourself:
-
-```
-python3 skills/report-designer/scripts/build_xlsx.py my-report.json my-report.xlsx
-```
-
-No file is written while there are errors. Typical findings:
+The agent runs the validator and explains what it found. Typical findings:
 
 ```
 FEL      Overview B4: [summary.current.intrest]: okänd kod, menade du: [summary.current.interest]
@@ -161,7 +203,15 @@ FEL      Per combination A4:E4: innehåll under blocket (A6) skrivs över när b
 VARNING  contracts E2: formeln täcker E3:E3, men avtalslistan från E3 kan bli längre
 ```
 
-`FEL` is an error and must be fixed. `VARNING` is a warning to consider.
+`FEL` is an error and must be fixed. `VARNING` is a warning to consider. The agent fixes errors
+itself when it builds a template, so you normally only see them when checking a file of your own.
+
+Developers can run the same scripts directly:
+
+```
+python3 skills/report-designer/scripts/build_xlsx.py my-report.json my-report.xlsx
+python3 skills/report-designer/scripts/validate.py my-report.xlsx
+```
 
 ## The codes at a glance
 
@@ -196,7 +246,8 @@ is being built. When it does, the document and `scripts/rdlib.py` are updated to
 
 ## Keeping the catalog up to date
 
-Codes, translations and global templates are read from a local Leasify App:
+This is for the maintainer of the skill, not for its users. Codes, translations and global templates
+are read from a local Leasify App:
 
 ```
 skills/report-designer/scripts/refresh_catalog.sh ~/dev/app
@@ -204,7 +255,7 @@ skills/report-designer/scripts/refresh_catalog.sh ~/dev/app
 
 The script only reads from the app: the DTO skeleton, the language files, the active global templates
 and Leasify's shared parts in the local database. Customer templates are never included. Review the
-diff in `references/` before committing.
+diff in `references/`, rebuild the zip with `python3 tools/package.py` and commit both.
 
 ## Extending the skill
 
