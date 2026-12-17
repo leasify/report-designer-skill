@@ -19,6 +19,7 @@ skills/report-designer/
   references/
     placement.md              how codes, hide markers, blocks and formulas are interpreted
     excel-format.md           the import format and the template spec (JSON)
+    formatting.md             how appearance maps between the designer and Excel
     codes/                    every code per section, with label and explanation   (generated)
     global-templates.md       the global templates and shared parts                (generated)
     templates/                cell contents of each part and template              (generated)

@@ -122,6 +122,11 @@ Avtalens fält (`[contracts.*]`) har ingen periodnivå. Det finns ett värde per
 
 ## Stil
 
+Rapportdesignern lagrar utseende som CSS per cell, inte som Excel-stilar. Bara det som står i
+`references/formatting.md` överlever vägen in i designern och ut i en exporterad rapport. Läs den
+innan du gör något utöver det vanliga, och lova aldrig sammanfogade celler, villkorsformatering,
+kursiv eller bilder: de stöds inte.
+
 Följ de globala mallarna om användaren inte ber om något annat:
 
 - Rubrikrad: 24 px, vit text på `#4E758D`, radhöjd 60.
@@ -148,5 +153,5 @@ Kör den när koder, språkfiler eller globala mallar har ändrats i appen, och 
 - `config/report_codes.php`, `lang/sv/report_codes.php`, `lang/sv/dto_helper.php`: kodformer och förklaringar.
 - `app/Modules/Report/ReportDesignerPartExpander.php`: delade flikar (delar).
 
-Nya regler för placering eller format läggs i `references/placement.md` respektive
-`references/excel-format.md`, och som kontroller i `scripts/rdlib.py`.
+Nya regler läggs i `references/placement.md` (koder och block), `references/formatting.md`
+(utseende) eller `references/excel-format.md` (filformatet), och som kontroller i `scripts/rdlib.py`.

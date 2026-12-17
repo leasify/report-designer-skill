@@ -303,6 +303,12 @@ def validate(model, catalog=None):
             unknown = set(style) - STYLE_KEYS - {"range"}
             if unknown:
                 report.error(label, style.get("range", ""), f"okända stilnycklar: {', '.join(sorted(unknown))}. Giltiga: {', '.join(sorted(STYLE_KEYS))}")
+            for message in style_problems(style):
+                report.error(label, style.get("range", ""), message)
+
+        for key, px in list(sheet["columns"].items()) + list(sheet["rows"].items()):
+            if not isinstance(px, (int, float)) or isinstance(px, bool) or not 1 <= px <= 2000:
+                report.error(label, str(key), "bredd och höjd anges som ett tal i pixlar mellan 1 och 2000")
 
     return report
 
@@ -504,6 +510,36 @@ BORDER_SIDES = ("left", "right", "top", "bottom")
 BUILTIN_FORMATS = {"General": 0, "0": 1, "0.00": 2, "#,##0": 3, "#,##0.00": 4, "0%": 9, "0.00%": 10}
 
 
+HEX_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
+ALIGN = ("left", "center", "right")
+VALIGN = ("top", "middle", "bottom")
+
+
+def style_problems(style):
+    """Kontrollerar att en stilregel håller sig till det som överlever export och import."""
+    problems = []
+    for key in ("color", "background"):
+        if key in style and not (isinstance(style[key], str) and HEX_COLOR.fullmatch(style[key])):
+            problems.append(f"{key} ska vara en färg på formen #RRGGBB, inte {style[key]!r}")
+    for side in BORDER_SIDES:
+        value = style.get(f"border_{side}")
+        if value not in (None, False, True) and not (isinstance(value, str) and HEX_COLOR.fullmatch(value)):
+            problems.append(f"border_{side} ska vara true eller en färg på formen #RRGGBB, inte {value!r}")
+    if "align" in style and style["align"] not in ALIGN:
+        problems.append(f"align ska vara något av {', '.join(ALIGN)}")
+    if "valign" in style and style["valign"] not in VALIGN:
+        problems.append(f"valign ska vara något av {', '.join(VALIGN)}")
+    if "size" in style and (not isinstance(style["size"], int) or isinstance(style["size"], bool) or not 6 <= style["size"] <= 72):
+        problems.append("size ska vara ett heltal i pixlar, till exempel 12 eller 24")
+    if "bold" in style and not isinstance(style["bold"], bool):
+        problems.append("bold ska vara true eller false")
+    if "format" in style and not (isinstance(style["format"], str) and style["format"].strip()):
+        problems.append("format ska vara ett talformat som text, till exempel \"# ##0\"")
+    if "font" in style and not (isinstance(style["font"], str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9 ]*", style["font"])):
+        problems.append("font ska vara namnet på ett typsnitt, till exempel Arial")
+    return problems
+
+
 def _argb(color):
     color = str(color).strip().lstrip("#")
     if len(color) == 3:
@@ -523,6 +559,13 @@ def cell_styles(sheet):
             for x in range(x1, x2 + 1):
                 merged.setdefault((x, y), {}).update(props)
     return merged
+
+
+def excel_format(code):
+    """Designerns talformat -> Excels. "# ##0" betyder tusentalsavgränsare i designern, men i
+    Excel är mellanslaget ett vanligt tecken. Samma omskrivning som toExcelFormat i appens
+    renderingsplugin."""
+    return code.replace("# ##", "#,##")
 
 
 class StyleSheet:
@@ -573,7 +616,7 @@ class StyleSheet:
 
         format_id = 0
         if props.get("format"):
-            code = str(props["format"])
+            code = excel_format(str(props["format"]))
             if code in BUILTIN_FORMATS:
                 format_id = BUILTIN_FORMATS[code]
             else:
@@ -612,13 +655,21 @@ class StyleSheet:
 # Skriva .xlsx
 # --------------------------------------------------------------------------
 
+# Måtten följer appens export (ReportDesignerExport), se references/formatting.md.
+# Importen räknar baklänges med samma tal, så att en mall behåller sina mått.
+DEFAULT_ROW_HEIGHT = 26
+DEFAULT_COLUMN_WIDTH = 100
+WIDTH_PER_PIXEL = 9.140625 / 64  # PhpSpreadsheet, standardtypsnitt Arial 12
+
+
 def px_to_width(px):
-    """Pixlar (designerns enhet) -> Excels kolumnbredd i tecken."""
-    return round(max(float(px) - 5, 0) / 7, 2)
+    """Designerns kolumnbredd i pixlar -> Excels kolumnbredd i tecken."""
+    return round(float(px) * WIDTH_PER_PIXEL, 4)
 
 
 def px_to_points(px):
-    return round(float(px) * 0.75, 2)
+    """Designerns radhöjd skrivs rakt av som punkter: 26 i designern är 26 i Excel."""
+    return round(float(px), 2)
 
 
 def is_real_formula(value):
@@ -671,7 +722,7 @@ def _sheet_xml(cells, styles, style_sheet, strings, columns=None, rows=None):
 
     xml = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
-           '<sheetFormatPr defaultRowHeight="19.5" customHeight="1"/>']
+           f'<sheetFormatPr defaultRowHeight="{DEFAULT_ROW_HEIGHT}" customHeight="1"/>']
     if columns:
         xml.append("<cols>" + "".join(
             f'<col min="{i + 1}" max="{i + 1}" width="{px_to_width(px)}" customWidth="1"/>' for i, px in sorted(columns.items())

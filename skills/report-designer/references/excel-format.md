@@ -86,8 +86,8 @@ Stilen är vanlig Excelformatering. Det här tas med:
 - talformat
 - kolumnbredd och radhöjd
 
-Designern mäter i pixlar. `build_xlsx.py` räknar om: kolumnbredd i tecken = (px − 5) / 7, radhöjd i
-punkter = px × 0,75. Omräkningen är ungefärlig. En kolumn på 360 px läses tillbaka som cirka 355 px.
+Exakt hur varje egenskap översätts åt båda håll, vilka mått som gäller och vad som inte stöds står i
+`formatting.md`. Det är kontraktet som skillen, importen och exporten delar.
 
 ## Mallspecen (JSON)
 
@@ -161,7 +161,7 @@ Stilregler:
 | `align` | `"left"`, `"center"`, `"right"` |
 | `valign` | `"top"`, `"middle"`, `"bottom"` |
 | `border_top`, `border_bottom`, `border_left`, `border_right` | `true` (svart) eller en färg `"#RRGGBB"` |
-| `format` | Talformat: `"# ##0"`, `"# ##0.00"`, `"0.0%"` |
+| `format` | Talformat som i designern: `"# ##0"`, `"# ##0.00"`, `"0.0%"`. Skrivs som `#,##0` i Excel-filen. |
 
 ## Så ska importen läsa filen
 
@@ -182,12 +182,8 @@ För den som bygger importen i Leasify App. Målet är en `ReportDesignerSpreads
    - `permission`: `['ifrs' => true]` och så vidare för kolumner med `1`.
    - `partRef`: slå upp delen på namn bland de delar bolaget får använda och sätt `designerId`,
      `worksheetId` och `worksheetName`. Saknas delen: avvisa importen med ett tydligt fel.
-   - `style`: per cell en CSS-sträng med `font-weight`, `font-size`, `font-family`, `color`,
-     `background-color`, `text-align`, `vertical-align` och `border-*`. Det är egenskaperna
-     `ReportDesignerExport::setStyles` kan skriva tillbaka.
-   - `cells`: `customFormat` från cellens talformat, och `customType: 'number'` när formatet är ett
-     talformat.
-   - `columns` och `rows`: bredd och höjd i pixlar.
+   - `style`, `cells`, `columns` och `rows`: enligt `formatting.md`. Skriv alltid den normaliserade
+     formen, oavsett hur filen är formaterad.
 4. Validera innan något sparas: samma kontroller som `scripts/validate.py`.
 5. Spara som ett utkast som användaren öppnar i rapportdesignern. Importen ska inte ersätta en
    befintlig mall utan att användaren väljer det.
@@ -202,5 +198,3 @@ För den som bygger importen i Leasify App. Målet är en `ReportDesignerSpreads
 - **Bilder**, till exempel logotypen i den globala Intro-fliken, ingår inte. Koppla fliken till delen
   Intro i stället.
 - **Uppdatera en befintlig mall** genom import är inte beskrivet. Version 1 skapar alltid en ny mall.
-- **Måtten** räknas om mellan pixlar och Excels enheter. Importen bör använda samma formler baklänges
-  så att en mall som exporteras och importeras igen inte ändrar bredd.
