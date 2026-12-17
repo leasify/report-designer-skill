@@ -1,0 +1,123 @@
+# `contracts_ended` – Avslutade avtal (en rad per avtal)
+
+Arraykod: skriv `[contracts_ended.<fält>]` ensam i en cell. Den expanderas nedåt med en rad per avtal.
+Inget index och ingen nivå. Lägg rubrikraden ovanför och ingenting under.
+
+| Fält | Etikett (sv) | Etikett (en) | I global mall | Förklaring |
+|---|---|---|---|---|
+| `id` |  |  |  | Avtalets interna identitet i systemet. Används för spårbarhet, inte i redovisningen. |
+| `name` | Kontraktsnamn | Contract Name | ja | Avtalets namn, för att kunna identifiera det leasade objektet. |
+| `type` | Avtalstyp | Agreement Type | ja | Avtalstyp (t.ex. bil, fastighet, maskin). Styr ofta avskrivningstid och kontering. |
+| `finance_company` | Finansbolag | Finance Company | ja | Finansbolaget/leasegivaren, dvs. motparten i avtalet. |
+| `supplier_name` | Leverantörsnamn | Supplier Name | ja | Leverantören av det leasade objektet. |
+| `username` | Användarnamn | Username | ja | Den person eller ansvarige som avtalet kopplats till internt. |
+| `reference_number` | Internt referensnummer | Internal Reference Number | ja | Internt referensnummer för avtalet. |
+| `number` | Avtalsnummer | Contract Number | ja | Avtalsnumret, oftast leasegivarens nummer. |
+| `company` | Företag | Company | ja | Den juridiska person (bolag) som avtalet tillhör – avgör i vilket bolag posterna hamnar. |
+| `unit` | Avdelning | Department | ja | Avdelning som avtalet konteras på. |
+| `cost_place` | Kostnadsställe | Cost Center | ja | Kostnadsställe för intern uppföljning. |
+| `dimension1` | Dimension 1 | Dimension 1 | ja | Fri redovisningsdimension 1 för gruppering och kontering. |
+| `dimension2` | Dimension 2 | Dimension 2 | ja | Fri redovisningsdimension 2 för gruppering och kontering. |
+| `dimension3` | Dimension 3 | Dimension 3 | ja | Fri redovisningsdimension 3 för gruppering och kontering. |
+| `dimension4` | Dimension 4 | Dimension 4 |  | Fri redovisningsdimension 4 för gruppering och kontering. |
+| `dimension5` | Dimension 5 | Dimension 5 |  | Fri redovisningsdimension 5 för gruppering och kontering. |
+| `object_type` | Tillgångstyp | Asset Type | ja | Typ av tillgång som leasas, vilket påverkar klassificering och nyttjandeperiod. |
+| `start_date` | Startdatum | Start Date | ja | Avtalets startdatum, dvs. när nyttjanderättstillgången och leasingskulden först redovisas. |
+| `end_date` | Slutdatum-avtal | End Date-Contract | ja | Avtalets slutdatum. Tillsammans med startdatum bestämmer det leasingperioden och avskrivningstakten. |
+| `period_passed` | Avverkad avtalstid | Elapsed Contract Period | ja | Hur stor del av avtalstiden som förflutit fram till balansdagen (antal månader). Visar hur långt in i avtalet man är. |
+| `period_remaining` | Kvarvarande avtalstid | Remaining Contract Period | ja | Återstående avtalstid efter balansdagen, vilket styr storleken på kvarvarande skuld. |
+| `period_passed_depreciation` | Avverkad avskrivningstid | Elapsed Depreciation Period | ja | Hur stor del av avskrivningstiden som förflutit – grunden för ackumulerade avskrivningar. |
+| `period_remaining_depreciation` | Kvarvarande avskrivningstid | Remaining Depreciation Period | ja | Återstående avskrivningstid, dvs. hur länge tillgången ska fortsätta skrivas av. |
+| `period_ended` | Avslutades fg period? | Ended Previous Period? | ja | Markerar om avtalet avslutades redan föregående period, vilket påverkar om det ska räknas med i innevarande period. |
+| `payment_periodicity` | Betalningsperiodicitet | Payment Periodicity | ja | Hur ofta leasingavgiften betalas (månad, kvartal, år). Påverkar periodisering av förskott och upplupna belopp. |
+| `resulting_acquisition_value` | Utg. ackumulerat anskaffningsvärde | Outgoing Accumulated Acquisition Value | ja | Utgående ackumulerat anskaffningsvärde på nyttjanderättstillgången, dvs. det totala aktiverade värdet på balansdagen före avdrag för avskrivningar. Ingår i anläggningsregistret/noten. |
+| `entered_price` | Inmatat pris | Entered price | ja |  |
+| `disposals` | Utrangeringar | Disposals | ja | Anskaffningsvärde som tagits bort under perioden när avtal avslutats eller objekt utrangerats. |
+| `revalue` | Omvärderingar | Revaluation | ja | Omvärdering av tillgång och skuld under perioden, t.ex. vid indexjustering, omförhandling eller ändrad leasingperiod. Justerar både nyttjanderätt och leasingskuld. |
+| `revalue_reason` | Orsak till omvärdering | Reason for Revaluation | ja | Textförklaring till varför en omvärdering gjorts – underlag för noter och revision. |
+| `starting_acquisition_value` | Ing. ack. anskaffningsvärde | Incoming Accumulated Acquisition Value | ja | Ingående ackumulerat anskaffningsvärde, dvs. det aktiverade värdet vid periodens början. Utgångspunkten i anläggningsnoten. |
+| `acquisition_during_the_year` | Inköp under året | Purchases During the Year | ja | Tillkommande anskaffningsvärde under perioden, dvs. nya avtal eller tillägg som aktiverats. |
+| `prepaid_charges` | Förutbetalda avgifter | Prepaid Fees | ja | Förutbetalda avgifter hänförliga till avtalet som ska periodiseras framåt. |
+| `residual_value` | Restvärde | Residual Value | ja | Det restvärde/garanterade restvärde som ingår i avtalet och påverkar både skuldens och tillgångens storlek. |
+| `prepaid_leasingfees_period` | Förskott | Advance Payment | ja | Förskottsbetalda leasingavgifter som hör till perioden – betalt men ännu inte kostnadsfört. |
+| `leasing_fees` | Leasingavgifter | Leasing Fees | ja | Periodens kostnadsförda leasingavgifter för avtalet. Under IFRS 16 ersätts denna kostnad i RR av avskrivning plus ränta, men beloppet behövs för noter och kassaflöde. |
+| `payments_last_twelve_months` | Kovenantberäkning (LTM) - leasingbetalningar senaste 12 månader | Covenant calculation (LTM) - lease payments, last 12 months | ja | Faktiskt utbetalda leasingavgifter de 12 månader som slutar på rapportdatum, oavsett rapportens längd. I förskott räknas betalningen den dag den gick ut, sista dagen i månaden före betalningsmånaden. Upplupen hyra, förskottssaldo och restvärde ingår inte. Nyckeltal för covenants. |
+| `monthly_lease_fee` | Månadsavgift (rapportperiodens sista månad) | Monthly lease fee (last month of the report period) | ja | Leasingavgiften som kostnadsförs den sista månaden i rapportperioden enligt kontraktsberäkningen, inte betalningen. Har avtalet slutat under perioden visas dess sista månad. Med moms för momsavtal och i rapportens valuta. |
+| `prepaid_leasing_fees` | Förbetalda leasinghyror | Prepaid Leasing Rentals | ja | Förbetalda leasinghyror som ligger kvar som tillgång i balansräkningen. |
+| `accrued_rents` | Upplupen hyra | Accrued Rent | ja | Upplupen hyra, dvs. kostnad som hör till perioden men ännu inte betalats (interimsskuld). |
+| `interest_cost` | Varav räntekostnad | Of Which Interest Cost | ja | Den del av leasingavgiften som är räntekostnad, beräknad som leasingskulden gånger diskonteringsräntan. Redovisas som finansiell kostnad i resultaträkningen. |
+| `amortisation_cost` | Varav amortering | Of Which Amortization | ja | Den del av leasingavgiften som amorterar leasingskulden, dvs. minskar skulden i balansräkningen (inte en kostnad i RR). |
+| `undepreciated_prepaid_leasing_fees` | Ej avskrivna förutbetalda leasingavgifter (omsättningstillgång) | Undepreciated Prepaid Leasing Fees (Current Asset) | ja | Ej ännu avskrivna förutbetalda leasingavgifter som klassificeras som omsättningstillgång (kortfristig del). |
+| `facility_asset` | Anläggningstillgång | Fixed Asset | ja | Nyttjanderättstillgångens bokförda värde, dvs. den aktiverade rätten att använda objektet, redovisad som anläggningstillgång. |
+| `facility_asset_disposal` | Utrangering anläggningstillgång | Disposal of Fixed Asset | ja | Bortförd nyttjanderättstillgång vid avslut eller utrangering under perioden. |
+| `write_off_asset_during_period` | Avskrivning tillgång under perioden | Depreciation of Asset During the Period | ja | Periodens avskrivning på nyttjanderättstillgången, en kostnad i resultaträkningen som fördelar tillgångens värde över leasingperioden. |
+| `write_off_prepayed_leasing_fees_during_period` | Avskrivning förutbetalda leasingavgifter under perioden | Depreciation of Prepaid Leasing Fees During the Period | ja | Periodens avskrivning av förutbetalda leasingavgifter (kontantinsats), som kostnadsförs i takt med nyttjandet. |
+| `write_off_during_period` | Avskrivning under perioden | Depreciation During the Period | ja | Total avskrivning under perioden (nyttjanderätt plus förutbetalda avgifter) – summan av avskrivningskostnaden i RR. |
+| `total_asset` | Total tillgång | Total Asset | ja | Det totala tillgångsvärdet kopplat till avtalet (nyttjanderätt och tillhörande poster) på balansdagen. |
+| `deposition_given` | Lämnad deposition | Deposit Given | ja | Lämnad deposition kopplad till avtalet, en fordran som redovisas separat från nyttjanderätten. |
+| `in_ack_assets` | Ingående ack. avskrivning tillgång | Incoming Accumulated Depreciation Asset | ja | Ingående ackumulerade avskrivningar på nyttjanderättstillgången, dvs. summan av tidigare års avskrivningar vid periodens början. |
+| `prepaid_in_ack_assets` | Ingående ack. avskrivning förutbetalda avgifter | Incoming Accumulated Depreciation Prepaid Fees | ja | Ingående ackumulerade avskrivningar på förutbetalda avgifter vid periodens början. |
+| `ingoing_accumulated_write_off` | Ingående ackumulerad avskrivning | Incoming Accumulated Depreciation | ja | Total ingående ackumulerad avskrivning (tillgång och förutbetalda avgifter). |
+| `ut_ack_assets` | Utgående ack. avskrivning tillgång | Outgoing Accumulated Depreciation Asset | ja | Utgående ackumulerade avskrivningar på nyttjanderättstillgången på balansdagen. |
+| `prepaid_ut_ack_assets` | Utgående ack. avskrivning förutbetalda avgifter | Outgoing Accumulated Depreciation Prepaid Fees | ja | Utgående ackumulerade avskrivningar på förutbetalda avgifter på balansdagen. |
+| `outgoing_accumulated_write_off` | Utgående ackumulerad avskrivning | Outgoing Accumulated Depreciation | ja | Total utgående ackumulerad avskrivning. Anskaffningsvärde minus detta ger tillgångens bokförda värde. |
+| `remaining_debt_1_to_12_months` | Kortfristig skuld 1-12 månader | Short-term Debt 1-12 Months | ja | Den del av leasingskulden som förfaller inom 12 månader (kortfristig skuld), uttryckt som nominella framtida betalningar (odiskonterat) för löptidsnoten. |
+| `remaining_debt_1_to_12_months_discounted` | Kortfristig skuld 1-12 månader (diskonterat) | Short-term Debt 1-12 Months (Discounted) | ja | Kortfristig leasingskuld inom 12 månader till nuvärde (diskonterat) – beloppet som faktiskt redovisas i balansräkningen. |
+| `long_term_debt` | Långfristig skuld | Long-term Debt | ja | Den del av leasingskulden som förfaller efter 12 månader (långfristig skuld), odiskonterat. |
+| `long_term_debt_discounted` | Långfristig skuld (diskonterat) | Long-term Debt (Discounted) | ja | Långfristig leasingskuld till nuvärde (diskonterat) – beloppet i balansräkningen. |
+| `long_term_debt_13_to_24_months` | Långfristig skuld 13-24 månader | Long-term Debt 13-24 Months | ja | Skuld som förfaller mellan 13 och 24 månader efter balansdagen (löptidsintervall i not), odiskonterat. |
+| `long_term_debt_25_to_36_months` | Långfristig skuld 25-36 månader | Long-term Debt 25-36 Months | ja | Skuld som förfaller mellan 25 och 36 månader efter balansdagen, odiskonterat. |
+| `long_term_debt_37_to_48_months` | Långfristig skuld 37-48 månader | Long-term Debt 37-48 Months | ja | Skuld som förfaller mellan 37 och 48 månader efter balansdagen, odiskonterat. |
+| `long_term_debt_49_to_60_months` | Långfristig skuld 49-60 månader | Long-term Debt 49-60 Months | ja | Skuld som förfaller mellan 49 och 60 månader efter balansdagen, odiskonterat. |
+| `long_term_debt_13_to_24_months_discounted` | Långfristig skuld 13-24 månader (diskonterat) | Long-term Debt 13-24 Months (Discounted) | ja | Skuld 13-24 månader till nuvärde (diskonterat). |
+| `long_term_debt_25_to_36_months_discounted` | Långfristig skuld 25-36 månader (diskonterat) | Long-term Debt 25-36 Months (Discounted) | ja | Skuld 25-36 månader till nuvärde (diskonterat). |
+| `long_term_debt_37_to_48_months_discounted` | Långfristig skuld 37-48 månader (diskonterat) | Long-term Debt 37-48 Months (Discounted) | ja | Skuld 37-48 månader till nuvärde (diskonterat). |
+| `long_term_debt_49_to_60_months_discounted` | Långfristig skuld 49-60 månader (diskonterat) | Long-term Debt 49-60 Months (Discounted) | ja | Skuld 49-60 månader till nuvärde (diskonterat). |
+| `remaining_debt_60_plus_months` | Kvarvarande skuld 60+ månader | Remaining Debt 60+ Months | ja | Skuld som förfaller senare än 60 månader efter balansdagen, odiskonterat. |
+| `remaining_debt_60_plus_months_discounted` | Kvarvarande skuld 60+ månader (diskonterat) | Remaining Debt 60+ Months (Discounted) | ja | Skuld senare än 60 månader till nuvärde (diskonterat). |
+| `interim_costs` | Interimskostnader | Interim Costs | ja | Interimskostnader kopplade till avtalet, dvs. periodiseringsposter mellan betalning och kostnad. |
+| `interest` | Ränta | Interest | ja | Avtalets diskonteringsränta i procent (inte ett belopp). Räntan används för att nuvärdesberäkna leasingbetalningarna. |
+| `short_term_debt_incoming` | Ingående balans kortfristig skuld | Incoming Balance Short-term Debt | ja | Ingående balans för den kortfristiga leasingskulden vid periodens början. |
+| `long_term_debt_incoming` | Ingående balans långfristig skuld | Incoming Balance Long-term Debt | ja | Ingående balans för den långfristiga leasingskulden vid periodens början. |
+| `ingoing_debt` | Ing. skuld | Op. debt | ja | Total ingående leasingskuld vid periodens början. Summeras upp till noten Skulder ingående. |
+| `outgoing_debt` | Utg. skuld | Cl. debt | ja | Total utgående leasingskuld på balansdagen. Summeras upp till noten Skulder utgående. |
+| `tax_gross_asset` | Uppskjuten skatt på tillgång | Deferred Tax on Asset | ja | Underlaget (brutto) för uppskjuten skatt hänförlig till nyttjanderättstillgången, dvs. den temporära skillnaden på tillgångssidan. |
+| `tax_gross_debt` | Uppskjuten skatt på skuld | Deferred Tax on Debt | ja | Underlaget (brutto) för uppskjuten skatt hänförlig till leasingskulden, dvs. den temporära skillnaden på skuldsidan. |
+| `result_ended_contract` | Resultat avslutade avtal | Result Ended Agreements | ja | Resultateffekten när ett avtal avslutas i förtid, dvs. skillnaden mellan kvarvarande tillgång och skuld som löses upp. |
+| `resulting_asset` | Resultat tillgång | Resulting Asset |  | Resultateffekt hänförlig till tillgången. |
+| `other_operating_income` | Övrig rörelseintäkt | Other Operating Income | ja | Övrig rörelseintäkt kopplad till avtalet, t.ex. vidarefakturering, som påverkar resultaträkningen. |
+| `difference_assets_and_debt` | Differens tillgång & skuld | Difference Asset & Debt | ja | Skillnaden mellan nyttjanderättstillgångens och leasingskuldens bokförda värde. Eftersom de skrivs av respektive amorteras i olika takt uppstår en differens som ger resultateffekt. |
+| `tax` | Skatt | Tax | ja | Aktuell (betald) skatt hänförlig till avtalet. |
+| `deferred_tax` | Uppskjuten skatt | Deferred Tax | ja | Uppskjuten skatt på den temporära skillnaden mellan tillgång och skuld. Förändras när differensen förändras över avtalets liv. |
+| `balances` | Avtalet balanserar | Agreement Balances | ja | Anger om avtalet balanserar, dvs. om tillgångs- och skuldsidan går ihop inom rapportens tolerans. Ett verktyg för avstämning. |
+| `yearly_results` | Årets resultat | Annual Results | ja | Avtalets resultatpåverkan för perioden före skatt (avskrivning plus ränta jämfört med eventuella intäkter). |
+| `yearly_results_after_tax` | Årets resultat efter skatt | Annual Results After Tax | ja | Avtalets resultatpåverkan för perioden efter uppskjuten och aktuell skatt. |
+| `reclassification_facility_asset` | Omklassificering anl. Tillgång | Reclassification Fixed Asset | ja | Omklassificering av nyttjanderättstillgången, t.ex. flytt mellan kategorier i balansräkningen. |
+| `reclassification_ffh` | Omklassificering kontantinsats | Reclassification Down Payment | ja | Omklassificering av kontantinsats (första förhöjd hyra). |
+| `disposals_facility_asset` | Avyttring anl. Tillgång | Disposal Fixed Asset | ja | Avyttring av nyttjanderättstillgången. |
+| `disposals_ffh` | Avyttring kontantinsats | Disposal Down Payment | ja | Avyttring av kontantinsats (första förhöjd hyra). |
+| `correction_payment_in_advance` | Korrigering förskottsbet. | Correction Advance Payment | ja | Korrigering för förskottsbetalning, så att betalning och kostnad hamnar i rätt period. |
+| `correction_payment_in_arrears` | Korrigering efterskottsbet. | Correction Arrears Payment | ja | Korrigering för efterskottsbetalning, så att betalning och kostnad hamnar i rätt period. |
+| `vat` | Momsuppräkning % | VAT Rate % | ja | Momsuppräkning i procent som tillämpats på avtalet. |
+| `balanced_tax` | Balanserad skatt | Balanced Tax | ja | Ackumulerad (balanserad) skatt från tidigare perioder, dvs. det som förts vidare i eget kapital. |
+| `balanced_results` | Balanserat resultat | Balanced Results | ja | Ackumulerat (balanserat) resultat före skatt från tidigare perioder. |
+| `balanced_results_after_tax` | Balanserad resultat efter skatt | Balanced Results After Tax | ja | Ackumulerat (balanserat) resultat efter skatt – effekten på eget kapital av tidigare perioders leasingredovisning. |
+| `extended_to_contract_id` | Förlängd till avtal | Extended to contract |  | ID på det avtal som detta avtal förlängts till, för att kunna följa förlängningskedjor. |
+| `ltm_only` |  |  |  |  |
+| `currency` | Valuta | Currency | ja | Avtalets valuta i rapporten efter eventuell omräkning. |
+| `currency_prev` | Ursprungsvaluta | Original Currency | ja | Avtalets ursprungsvaluta innan omräkning. |
+| `translation_difference` | Omräkningsdifferens | Translation difference |  |  |
+| `translation_difference_incoming` | Ingående omräkningsdifferens | Opening translation difference |  |  |
+| `translation_difference_change` | Förändring omräkningsdifferens | Change in translation difference |  |  |
+| `exchange_difference_debt` | Valutakursdifferens leasingskuld | Exchange difference lease liability |  |  |
+| `rkrr5_index` | Index | Index |  | RKR R5: det indexnummer/den indexserie som avtalets avgifter är kopplade till. |
+| `rkrr5_base_value` | Startindex | Base index |  | RKR R5: startindex (basvärde) vid avtalets start, utgångspunkt för indexjustering. |
+| `rkrr5_index_value` | Aktuellt index | Current index |  | RKR R5: aktuellt indexvärde på balansdagen. |
+| `rkrr5_change_in_percent` | Indexjustering | Index adjustment |  | RKR R5: indexjusteringens storlek i procent (aktuellt index jämfört med startindex). |
+| `rkrr5_leasing_fee_index_adjusted` | Leasingavgift indexjusterad | Lease payment index-adjusted |  | RKR R5: leasingavgiften efter indexjustering. |
+| `rkrr5_interest_index_adjusted` | Räntekostnad indexjusterad | Interest expense index-adjusted |  | RKR R5: räntekostnaden efter indexjustering. |
+| `rkrr5_classification` | Klassificering | Classification |  | RKR R5: avtalets klassificering enligt standarden. |
+| `rkrr5_index_adjusted_by_percent` | Andel av hyran som justeras efter index | Portion of the rent adjusted by index |  | RKR R5: belopp justerat med indexprocenten. |
+| `calculate_as_acquisition` | Förvärv | Treat as acquisition | ja | Anger om avtalet ska behandlas som ett förvärv i beräkningen i stället för en vanlig leasing. |
+| `subsidiary_change` | Dotterbolagsbyte | Subsidiary change |  | Ja när avtalet har bytt dotterbolag med ett brytdatum, så att resultatet fram till bytet stannar i det gamla bolaget. |
+| `subsidiary_fusion` | Fusion | Merger |  | Ja när avtalet ingår i en fusion: hela perioden med bytet redovisas i det nya bolaget. |

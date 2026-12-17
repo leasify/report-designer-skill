@@ -1,0 +1,60 @@
+{
+  "name": "Leasingskuld per kombination",
+  "description": "Exempel: nyttjanderätt och leasingskuld per generatorkombination, med avtalslista",
+  "report_type": "GENERATOR",
+  "language": "sv",
+  "sheets": [
+    {
+      "name": "Översikt",
+      "columns": { "A": 360, "B:D": 155 },
+      "rows": { "1": 60 },
+      "data": [
+        ["[report.name]", "[report.period_start_previous]", "[trans.summary.change]", "[report.period_start]"],
+        ["[trans.intro.date]: [report.date]"],
+        ["[trans.intro.currency_used]: [report.currency] [$=report.currency]"],
+        [],
+        ["[trans.consolidation.access_rights]", "[consolidation.group.comparison.access_rights]", "[consolidation.group.change.access_rights]", "[consolidation.group.current.access_rights]"],
+        ["[trans.consolidation.long_term_debt]", "[consolidation.group.comparison.long_term_debt]", "[consolidation.group.change.long_term_debt]", "[consolidation.group.current.long_term_debt]"],
+        ["[trans.consolidation.short_term_debt]", "[consolidation.group.comparison.short_term_debt]", "[consolidation.group.change.short_term_debt]", "[consolidation.group.current.short_term_debt]"],
+        ["Summa leasingskuld", "=B6+B7", "=C6+C7", "=D6+D7"]
+      ],
+      "styles": [
+        { "range": "A1:D1", "size": 24, "color": "#ffffff", "background": "#4E758D" },
+        { "range": "B1:D8", "align": "right" },
+        { "range": "B5:D8", "format": "# ##0" },
+        { "range": "A8:D8", "bold": true, "border_top": "#000000" }
+      ]
+    },
+    {
+      "name": "Per kombination",
+      "block": "A4:E4",
+      "columns": { "A": 160, "B": 300, "C:E": 155 },
+      "rows": { "1": 60 },
+      "data": [
+        ["Per kombination", "", "[trans.consolidation.access_rights]", "[trans.consolidation.long_term_debt]", "[trans.consolidation.short_term_debt]"],
+        ["Summa", "", "=SUM(C4:C1000)", "=SUM(D4:D1000)", "=SUM(E4:E1000)"],
+        [],
+        ["[block.code]", "[block.name]", "[block.consolidation.group.current.access_rights]", "[block.consolidation.group.current.long_term_debt]", "[block.consolidation.group.current.short_term_debt]"]
+      ],
+      "styles": [
+        { "range": "A1:E1", "size": 24, "color": "#ffffff", "background": "#4E758D" },
+        { "range": "C1:E4", "align": "right" },
+        { "range": "C2:E4", "format": "# ##0" },
+        { "range": "A2:E2", "bold": true, "border_bottom": "#000000" }
+      ]
+    },
+    {
+      "name": "[trans.contracts.title]",
+      "columns": { "A": 300, "B": 160, "C:E": 155 },
+      "data": [
+        ["[trans.contracts.name]", "[trans.contracts.number]", "[trans.contracts.end_date]", "[trans.contracts.leasing_fees]", "[trans.contracts.long_term_debt]"],
+        ["[contracts.name]", "[contracts.number]", "[contracts.end_date]", "[contracts.leasing_fees]", "[contracts.long_term_debt]"]
+      ],
+      "styles": [
+        { "range": "A1:E1", "bold": true, "border_bottom": "#000000" },
+        { "range": "D1:E2", "align": "right" },
+        { "range": "D2:E2", "format": "# ##0" }
+      ]
+    }
+  ]
+}
