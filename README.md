@@ -244,6 +244,9 @@ Until the routine is released, the template is set up by hand in the report desi
 the format and describes how the import should read the file. The format may change while the import
 is being built. When it does, the document and `scripts/rdlib.py` are updated to match.
 
+Further ahead, the plan is for the skill to work over MCP, connected directly to Leasify App. That
+work has not started.
+
 ## Keeping the catalog up to date
 
 This is for the maintainer of the skill, not for its users. Codes, translations and global templates
